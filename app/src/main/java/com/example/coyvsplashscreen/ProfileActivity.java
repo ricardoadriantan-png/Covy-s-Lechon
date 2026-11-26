@@ -30,28 +30,38 @@ public class ProfileActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         tvCustomerName = findViewById(R.id.tv_customer_name);
 
-        // Display user's name from SharedPreferences, Firebase Auth displayName, or email fallback
+        // Display user's full name (FirstName + LastName) from SharedPreferences, Firebase Auth displayName, or email fallback
         FirebaseUser currentUser = mAuth.getCurrentUser();
-        String userName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_name", "");
+        String firstName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("first_name", "");
+        String lastName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("last_name", "");
+        String fullName = "";
 
-        if (userName.isEmpty() && currentUser != null && currentUser.getDisplayName() != null && !currentUser.getDisplayName().isEmpty()) {
-            userName = currentUser.getDisplayName();
+        if (!firstName.isEmpty() || !lastName.isEmpty()) {
+            fullName = (firstName + " " + lastName).trim();
         }
 
-        if (userName.isEmpty() && currentUser != null && currentUser.getEmail() != null) {
+        if (fullName.isEmpty()) {
+            fullName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_name", "");
+        }
+
+        if (fullName.isEmpty() && currentUser != null && currentUser.getDisplayName() != null && !currentUser.getDisplayName().isEmpty()) {
+            fullName = currentUser.getDisplayName();
+        }
+
+        if (fullName.isEmpty() && currentUser != null && currentUser.getEmail() != null) {
             String email = currentUser.getEmail();
             int atIndex = email.indexOf('@');
             if (atIndex > 0) {
-                userName = email.substring(0, atIndex);
+                fullName = email.substring(0, atIndex);
             }
         }
 
-        if (userName.isEmpty()) {
-            userName = "Walk-in Customer";
+        if (fullName.isEmpty()) {
+            fullName = "Walk-in Customer";
         }
 
         if (tvCustomerName != null) {
-            tvCustomerName.setText(userName);
+            tvCustomerName.setText(fullName);
         }
 
         Button btnLogout = findViewById(R.id.btn_logout);
@@ -78,6 +88,11 @@ public class ProfileActivity extends AppCompatActivity {
                     return true;
                 } else if (itemId == R.id.nav_menu) {
                     Intent intent = new Intent(ProfileActivity.this, MenuActivity.class);
+                    startActivity(intent);
+                    finish();
+                    return true;
+                } else if (itemId == R.id.nav_track) {
+                    Intent intent = new Intent(ProfileActivity.this, TrackOrderActivity.class);
                     startActivity(intent);
                     finish();
                     return true;

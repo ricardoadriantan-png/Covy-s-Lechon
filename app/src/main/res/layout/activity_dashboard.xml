@@ -107,9 +107,9 @@
                 app:layout_constraintTop_toBottomOf="@+id/btn_menu_top">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
-                    android:background="@color/white"
                     android:layout_width="match_parent"
                     android:layout_height="145dp"
+                    android:background="@color/card_bg_light"
                     android:padding="@dimen/padding_medium">
 
                     <ImageView
@@ -185,6 +185,7 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@color/card_bg_light"
                     android:padding="@dimen/padding_medium">
 
                     <TextView
@@ -253,9 +254,9 @@
                 app:layout_constraintTop_toBottomOf="@+id/cv_queue">
 
                 <LinearLayout
-                    android:background="white"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@color/card_bg_light"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="@dimen/padding_medium">
@@ -299,9 +300,9 @@
                 app:layout_constraintTop_toTopOf="@+id/cv_status">
 
                 <LinearLayout
-                    android:background="white"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@color/card_bg_light"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="@dimen/padding_medium">
@@ -319,8 +320,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/padding_small"
-                        android:progress="120"
                         android:max="250"
+                        android:progress="120"
                         android:progressTint="@color/orange_primary" />
 
                     <TextView
@@ -372,6 +373,7 @@
                 app:layout_constraintTop_toBottomOf="@+id/tv_recent_orders">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    android:background="@color/card_bg_light"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="@dimen/padding_small">

@@ -21,7 +21,7 @@ import com.google.firebase.auth.UserProfileChangeRequest;
 public class CreateAccount extends AppCompatActivity {
 
     private FirebaseAuth mAuth;
-    private EditText etName, etPhone, etEmail, etPassword, etConfirmPassword;
+    private EditText etFirstName, etLastName, etPhone, etEmail, etPassword, etConfirmPassword;
     private Button btnSignUp;
     private TextView tvAlreadyHaveAccount;
 
@@ -34,7 +34,8 @@ public class CreateAccount extends AppCompatActivity {
         // Initialize Firebase Auth
         mAuth = FirebaseAuth.getInstance();
 
-        etName = findViewById(R.id.etName);
+        etFirstName = findViewById(R.id.etName);
+        etLastName = findViewById(R.id.LastName);
         etPhone = findViewById(R.id.etPhone);
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
@@ -58,13 +59,19 @@ public class CreateAccount extends AppCompatActivity {
     }
 
     private void registerUser() {
+        String firstName = etFirstName.getText().toString().trim();
+        String lastName = etLastName.getText().toString().trim();
+        String phone = etPhone.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
         String confirmPassword = etConfirmPassword.getText().toString().trim();
-        String name = etName.getText().toString().trim();
 
-        if (TextUtils.isEmpty(name)) {
-            etName.setError("Name is required");
+        if (TextUtils.isEmpty(firstName)) {
+            etFirstName.setError("First name is required");
+            return;
+        }
+        if (TextUtils.isEmpty(lastName)) {
+            etLastName.setError("Last name is required");
             return;
         }
         if (TextUtils.isEmpty(email)) {
@@ -84,20 +91,25 @@ public class CreateAccount extends AppCompatActivity {
             return;
         }
 
+        String fullName = firstName + " " + lastName;
+
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
                     if (task.isSuccessful()) {
                         FirebaseUser user = mAuth.getCurrentUser();
                         
-                        // Save name to SharedPreferences for instant reliable local access across activities
+                        // Save name details to SharedPreferences for instant reliable local access across activities
                         getSharedPreferences("CovyPrefs", MODE_PRIVATE)
                                 .edit()
-                                .putString("user_name", name)
+                                .putString("user_name", fullName)
+                                .putString("first_name", firstName)
+                                .putString("last_name", lastName)
+                                .putString("user_phone", phone)
                                 .apply();
 
                         if (user != null) {
                             UserProfileChangeRequest profileUpdates = new UserProfileChangeRequest.Builder()
-                                    .setDisplayName(name)
+                                    .setDisplayName(fullName)
                                     .build();
                             user.updateProfile(profileUpdates).addOnCompleteListener(updateTask -> {
                                 Toast.makeText(CreateAccount.this, "Account Created Successfully!", Toast.LENGTH_SHORT).show();

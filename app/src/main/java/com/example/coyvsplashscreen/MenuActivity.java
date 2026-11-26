@@ -58,6 +58,11 @@ public class MenuActivity extends AppCompatActivity {
                     startActivity(intent);
                     finish();
                     return true;
+                } else if (itemId == R.id.nav_track) {
+                    Intent intent = new Intent(MenuActivity.this, TrackOrderActivity.class);
+                    startActivity(intent);
+                    finish();
+                    return true;
                 } else if (itemId == R.id.nav_menu) {
                     return true;
                 }

@@ -39,28 +39,39 @@ public class DashBoardActivity extends AppCompatActivity {
         tvNowServing = findViewById(R.id.tv_now_serving);
         tvWelcome = findViewById(R.id.tv_welcome);
 
-        // Display user's name from local SharedPreferences, Firebase Auth displayName, or email fallback
+        // Display user's first name from local SharedPreferences, Firebase Auth displayName, or email fallback
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
-        String userName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_name", "");
+        String savedFirstName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("first_name", "");
 
-        if (userName.isEmpty() && currentUser != null && currentUser.getDisplayName() != null && !currentUser.getDisplayName().isEmpty()) {
-            userName = currentUser.getDisplayName();
-        }
-
-        if (userName.isEmpty() && currentUser != null && currentUser.getEmail() != null) {
-            String email = currentUser.getEmail();
-            int atIndex = email.indexOf('@');
-            if (atIndex > 0) {
-                userName = email.substring(0, atIndex);
+        if (savedFirstName.isEmpty()) {
+            String userName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_name", "");
+            if (userName.isEmpty() && currentUser != null && currentUser.getDisplayName() != null && !currentUser.getDisplayName().isEmpty()) {
+                userName = currentUser.getDisplayName();
+            }
+            if (!userName.isEmpty()) {
+                int spaceIndex = userName.indexOf(' ');
+                if (spaceIndex > 0) {
+                    savedFirstName = userName.substring(0, spaceIndex);
+                } else {
+                    savedFirstName = userName;
+                }
             }
         }
 
-        if (userName.isEmpty()) {
-            userName = "CUSTOMER";
+        if (savedFirstName.isEmpty() && currentUser != null && currentUser.getEmail() != null) {
+            String email = currentUser.getEmail();
+            int atIndex = email.indexOf('@');
+            if (atIndex > 0) {
+                savedFirstName = email.substring(0, atIndex);
+            }
+        }
+
+        if (savedFirstName.isEmpty()) {
+            savedFirstName = "CUSTOMER";
         }
 
         if (tvWelcome != null) {
-            tvWelcome.setText("WELCOME, " + userName.toUpperCase() + "!");
+            tvWelcome.setText("WELCOME, " + savedFirstName.toUpperCase() + "!");
         }
 
         ImageButton btnMenuTop = findViewById(R.id.btn_menu_top);
@@ -88,6 +99,11 @@ public class DashBoardActivity extends AppCompatActivity {
                     return true;
                 } else if (itemId == R.id.nav_menu) {
                     Intent intent = new Intent(DashBoardActivity.this, MenuActivity.class);
+                    startActivity(intent);
+                    finish();
+                    return true;
+                } else if (itemId == R.id.nav_track) {
+                    Intent intent = new Intent(DashBoardActivity.this, TrackOrderActivity.class);
                     startActivity(intent);
                     finish();
                     return true;
