@@ -45,7 +45,6 @@ public class MenuActivity extends AppCompatActivity {
 
         BottomNavigationView bottomNavigation = findViewById(R.id.bottom_navigation);
         if (bottomNavigation != null) {
-            bottomNavigation.setSelectedItemId(R.id.nav_menu);
             bottomNavigation.setOnItemSelectedListener(item -> {
                 int itemId = item.getItemId();
                 if (itemId == R.id.nav_home) {
@@ -68,6 +67,7 @@ public class MenuActivity extends AppCompatActivity {
                 }
                 return true;
             });
+            bottomNavigation.setSelectedItemId(R.id.nav_menu);
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {

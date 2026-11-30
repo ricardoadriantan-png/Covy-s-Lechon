@@ -89,22 +89,18 @@ public class DashBoardActivity extends AppCompatActivity {
 
         BottomNavigationView bottomNavigation = findViewById(R.id.bottom_navigation);
         if (bottomNavigation != null) {
-            bottomNavigation.setSelectedItemId(R.id.nav_home);
             bottomNavigation.setOnItemSelectedListener(item -> {
                 int itemId = item.getItemId();
                 if (itemId == R.id.nav_profile) {
-                    Intent intent = new Intent(DashBoardActivity.this, ProfileActivity.class);
-                    startActivity(intent);
+                    startActivity(new Intent(DashBoardActivity.this, ProfileActivity.class));
                     finish();
                     return true;
                 } else if (itemId == R.id.nav_menu) {
-                    Intent intent = new Intent(DashBoardActivity.this, MenuActivity.class);
-                    startActivity(intent);
+                    startActivity(new Intent(DashBoardActivity.this, MenuActivity.class));
                     finish();
                     return true;
                 } else if (itemId == R.id.nav_track) {
-                    Intent intent = new Intent(DashBoardActivity.this, TrackOrderActivity.class);
-                    startActivity(intent);
+                    startActivity(new Intent(DashBoardActivity.this, TrackOrderActivity.class));
                     finish();
                     return true;
                 } else if (itemId == R.id.nav_home) {
@@ -112,6 +108,7 @@ public class DashBoardActivity extends AppCompatActivity {
                 }
                 return true;
             });
+            bottomNavigation.setSelectedItemId(R.id.nav_home);
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {

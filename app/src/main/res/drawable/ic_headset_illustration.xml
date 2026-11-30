@@ -1,0 +1,54 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="140dp"
+    android:height="140dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Outer Soft Orange Circular Background -->
+    <path
+        android:fillColor="#FDF2E9"
+        android:pathData="M100,10 c49.7,0 90,40.3 90,90 s-40.3,90 -90,90 -90,-40.3 -90,-90 40.3,-90 90,-90 z" />
+
+    <!-- Right Sparks / Accent Lines -->
+    <path
+        android:fillColor="#FF7043"
+        android:pathData="M165,55 l-12,8 c-2,1.3 -2.5,4 -1.2,6 c1.3,2 4,2.5 6,1.2 l12,-8 c2,-1.3 2.5,-4 1.2,-6 c-1.3,-2 -4,-2.5 -6,-1.2 z" />
+    <path
+        android:fillColor="#FF7043"
+        android:pathData="M172,90 l-15,3 c-2.4,0.5 -4,2.8 -3.5,5.2 c0.5,2.4 2.8,4 5.2,3.5 l15,-3 c2.4,-0.5 4,-2.8 3.5,-5.2 c-0.5,-2.4 -2.8,-4 -5.2,-3.5 z" />
+    <path
+        android:fillColor="#FF7043"
+        android:pathData="M165,125 l-12,-8 c-2,-1.3 -5,-0.7 -6.3,1.3 c-1.3,2 -0.7,5 1.3,6.3 l12,8 c2,1.3 5,0.7 6.3,-1.3 c1.3,-2 0.7,-5 -1.3,-6.3 z" />
+
+    <!-- Headset Band (Arc) -->
+    <path
+        android:strokeColor="#844105"
+        android:strokeWidth="12"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M65,100 C65,65 80,45 100,45 C120,45 135,65 135,100" />
+
+    <!-- Left Ear Cup (Path instead of rect for vector compatibility) -->
+    <path
+        android:fillColor="#844105"
+        android:pathData="M59,90 H69 A6,6 0 0,1 75,96 V120 A6,6 0 0,1 69,126 H59 A6,6 0 0,1 53,120 V96 A6,6 0 0,1 59,90 Z" />
+
+    <!-- Right Ear Cup -->
+    <path
+        android:fillColor="#844105"
+        android:pathData="M131,90 H141 A6,6 0 0,1 147,96 V120 A6,6 0 0,1 141,126 H131 A6,6 0 0,1 125,120 V96 A6,6 0 0,1 131,90 Z" />
+
+    <!-- Microphone Boom -->
+    <path
+        android:strokeColor="#844105"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M70,115 C70,135 110,145 125,125" />
+
+    <!-- Microphone Tip -->
+    <path
+        android:fillColor="#844105"
+        android:pathData="M115,120 h20 v12 h-20 z" />
+
+</vector>

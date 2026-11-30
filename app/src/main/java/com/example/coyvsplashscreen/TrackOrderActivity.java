@@ -38,7 +38,6 @@ public class TrackOrderActivity extends AppCompatActivity {
 
         BottomNavigationView bottomNavigation = findViewById(R.id.bottom_navigation);
         if (bottomNavigation != null) {
-            bottomNavigation.setSelectedItemId(R.id.nav_track);
             bottomNavigation.setOnItemSelectedListener(item -> {
                 int itemId = item.getItemId();
                 if (itemId == R.id.nav_home) {
@@ -61,6 +60,7 @@ public class TrackOrderActivity extends AppCompatActivity {
                 }
                 return true;
             });
+            bottomNavigation.setSelectedItemId(R.id.nav_track);
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {

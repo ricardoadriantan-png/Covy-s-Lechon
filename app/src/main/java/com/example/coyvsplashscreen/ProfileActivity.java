@@ -1,13 +1,25 @@
 package com.example.coyvsplashscreen;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -18,8 +30,34 @@ import com.google.firebase.auth.FirebaseUser;
 
 public class ProfileActivity extends AppCompatActivity {
 
+    private static final int STORAGE_PERMISSION_CODE = 100;
     private FirebaseAuth mAuth;
-    private TextView tvCustomerName;
+    private TextView tvCustomerName, tvPhoneNumber, tvEmailAddress, tvHomeAddress;
+    private Button btnEditProfile;
+    private ImageView ivAvatar;
+
+    private final ActivityResultLauncher<String> mGetContent = registerForActivityResult(
+            new ActivityResultContracts.GetContent(),
+            uri -> {
+                if (uri != null) {
+                    try {
+                        getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    } catch (Exception e) {
+                        // Ignored if not required
+                    }
+                    getSharedPreferences("CovyPrefs", MODE_PRIVATE)
+                            .edit()
+                            .putString("profile_image_uri", uri.toString())
+                            .apply();
+
+                    if (ivAvatar != null) {
+                        ivAvatar.setImageTintList(null);
+                        ivAvatar.setImageURI(uri);
+                    }
+                    Toast.makeText(this, "Profile picture updated successfully!", Toast.LENGTH_SHORT).show();
+                }
+            }
+    );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,56 +67,105 @@ public class ProfileActivity extends AppCompatActivity {
 
         mAuth = FirebaseAuth.getInstance();
         tvCustomerName = findViewById(R.id.tv_customer_name);
+        tvPhoneNumber = findViewById(R.id.tv_phone_number);
+        tvEmailAddress = findViewById(R.id.tv_email_address);
+        tvHomeAddress = findViewById(R.id.tv_home_address);
+        btnEditProfile = findViewById(R.id.btn_edit_profile);
+        ivAvatar = findViewById(R.id.iv_avatar);
+        View btnCameraAvatar = findViewById(R.id.btn_camera_avatar);
+
+        // Load saved profile image if available
+        String savedImageUriStr = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("profile_image_uri", "");
+        if (!savedImageUriStr.isEmpty() && ivAvatar != null) {
+            try {
+                Uri uri = Uri.parse(savedImageUriStr);
+                ivAvatar.setImageTintList(null);
+                ivAvatar.setImageURI(uri);
+            } catch (Exception e) {
+                // fallback
+            }
+        }
+
+        View.OnClickListener pickImageListener = v -> checkAndOpenImagePicker();
+        if (ivAvatar != null) {
+            ivAvatar.setOnClickListener(pickImageListener);
+        }
+        if (btnCameraAvatar != null) {
+            btnCameraAvatar.setOnClickListener(pickImageListener);
+        }
+
+        ImageButton btnSettings = findViewById(R.id.btn_settings);
+        if (btnSettings != null) {
+            btnSettings.setOnClickListener(v -> {
+                Intent intent = new Intent(ProfileActivity.this, SettingsActivity.class);
+                startActivity(intent);
+            });
+        }
 
         // Display user's full name (FirstName + LastName) from SharedPreferences, Firebase Auth displayName, or email fallback
         FirebaseUser currentUser = mAuth.getCurrentUser();
         String firstName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("first_name", "");
         String lastName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("last_name", "");
-        String fullName = "";
+        String displayFullName = "";
 
         if (!firstName.isEmpty() || !lastName.isEmpty()) {
-            fullName = (firstName + " " + lastName).trim();
+            displayFullName = (firstName + " " + lastName).trim();
         }
 
-        if (fullName.isEmpty()) {
-            fullName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_name", "");
+        if (displayFullName.isEmpty()) {
+            displayFullName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_name", "");
         }
 
-        if (fullName.isEmpty() && currentUser != null && currentUser.getDisplayName() != null && !currentUser.getDisplayName().isEmpty()) {
-            fullName = currentUser.getDisplayName();
+        if (displayFullName.isEmpty() && currentUser != null && currentUser.getDisplayName() != null && !currentUser.getDisplayName().isEmpty()) {
+            displayFullName = currentUser.getDisplayName();
         }
 
-        if (fullName.isEmpty() && currentUser != null && currentUser.getEmail() != null) {
-            String email = currentUser.getEmail();
-            int atIndex = email.indexOf('@');
+        if (displayFullName.isEmpty() && currentUser != null && currentUser.getEmail() != null) {
+            String emailStr = currentUser.getEmail();
+            int atIndex = emailStr.indexOf('@');
             if (atIndex > 0) {
-                fullName = email.substring(0, atIndex);
+                displayFullName = emailStr.substring(0, atIndex);
             }
         }
 
-        if (fullName.isEmpty()) {
-            fullName = "Walk-in Customer";
+        if (displayFullName.isEmpty()) {
+            displayFullName = "Valued Customer";
         }
 
         if (tvCustomerName != null) {
-            tvCustomerName.setText(fullName);
+            tvCustomerName.setText(displayFullName);
         }
 
-        Button btnLogout = findViewById(R.id.btn_logout);
-        if (btnLogout != null) {
-            btnLogout.setOnClickListener(v -> {
-                mAuth.signOut();
-                Toast.makeText(ProfileActivity.this, "Logged Out Successfully", Toast.LENGTH_SHORT).show();
-                Intent intent = new Intent(ProfileActivity.this, SignInActivity.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-                finish();
-            });
+        // Phone Number
+        String phone = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_phone", "");
+        if (phone.isEmpty()) {
+            phone = "Not provided";
+        }
+        if (tvPhoneNumber != null) {
+            tvPhoneNumber.setText(phone);
+        }
+
+        // Email Address
+        String email = currentUser != null && currentUser.getEmail() != null ? currentUser.getEmail() : "Not logged in";
+        if (tvEmailAddress != null) {
+            tvEmailAddress.setText(email);
+        }
+
+        // Home Address
+        String address = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_address", "");
+        if (address.isEmpty()) {
+            address = "Not provided";
+        }
+        if (tvHomeAddress != null) {
+            tvHomeAddress.setText(address);
+        }
+
+        if (btnEditProfile != null) {
+            btnEditProfile.setOnClickListener(v -> checkAndOpenImagePicker());
         }
 
         BottomNavigationView bottomNavigation = findViewById(R.id.bottom_navigation);
         if (bottomNavigation != null) {
-            bottomNavigation.setSelectedItemId(R.id.nav_profile);
             bottomNavigation.setOnItemSelectedListener(item -> {
                 int itemId = item.getItemId();
                 if (itemId == R.id.nav_home) {
@@ -101,6 +188,7 @@ public class ProfileActivity extends AppCompatActivity {
                 }
                 return true;
             });
+            bottomNavigation.setSelectedItemId(R.id.nav_profile);
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -108,5 +196,32 @@ public class ProfileActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    private void checkAndOpenImagePicker() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(
+                        this,
+                        new String[]{Manifest.permission.READ_EXTERNAL_STORAGE},
+                        STORAGE_PERMISSION_CODE
+                );
+                return;
+            }
+        }
+        mGetContent.launch("image/*");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == STORAGE_PERMISSION_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                mGetContent.launch("image/*");
+            } else {
+                Toast.makeText(this, "Permission denied to access device photos", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 }
