@@ -97,9 +97,12 @@ public class ProfileActivity extends AppCompatActivity {
         ImageButton btnSettings = findViewById(R.id.btn_settings);
         if (btnSettings != null) {
             btnSettings.setOnClickListener(v -> {
+                Toast.makeText(ProfileActivity.this, "Opening Settings...", Toast.LENGTH_SHORT).show();
                 Intent intent = new Intent(ProfileActivity.this, SettingsActivity.class);
                 startActivity(intent);
             });
+        } else {
+            Toast.makeText(this, "Settings button not found!", Toast.LENGTH_SHORT).show();
         }
 
         // Display user's full name (FirstName + LastName) from SharedPreferences, Firebase Auth displayName, or email fallback
@@ -162,6 +165,18 @@ public class ProfileActivity extends AppCompatActivity {
 
         if (btnEditProfile != null) {
             btnEditProfile.setOnClickListener(v -> checkAndOpenImagePicker());
+        }
+
+        Button btnLogout = findViewById(R.id.btn_logout);
+        if (btnLogout != null) {
+            btnLogout.setOnClickListener(v -> {
+                mAuth.signOut();
+                Toast.makeText(ProfileActivity.this, "Logged Out Successfully", Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(ProfileActivity.this, SignInActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
+            });
         }
 
         BottomNavigationView bottomNavigation = findViewById(R.id.bottom_navigation);

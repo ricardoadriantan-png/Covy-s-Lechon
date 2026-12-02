@@ -37,6 +37,7 @@ public class HelpSupportActivity extends AppCompatActivity {
 
         BottomNavigationView bottomNavigation = findViewById(R.id.bottom_navigation);
         if (bottomNavigation != null) {
+            bottomNavigation.setSelectedItemId(R.id.nav_profile);
             bottomNavigation.setOnItemSelectedListener(item -> {
                 int itemId = item.getItemId();
                 if (itemId == R.id.nav_home) {
@@ -52,13 +53,11 @@ public class HelpSupportActivity extends AppCompatActivity {
                     finish();
                     return true;
                 } else if (itemId == R.id.nav_profile) {
-                    startActivity(new Intent(HelpSupportActivity.this, ProfileActivity.class));
                     finish();
                     return true;
                 }
                 return true;
             });
-            bottomNavigation.setSelectedItemId(R.id.nav_profile);
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {

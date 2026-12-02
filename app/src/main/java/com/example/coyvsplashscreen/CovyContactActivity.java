@@ -30,13 +30,14 @@ public class CovyContactActivity extends AppCompatActivity {
             Toast.makeText(this, "Call us anytime: 0912 345 6789", Toast.LENGTH_SHORT).show());
 
         findViewById(R.id.card_email).setOnClickListener(v ->
-            Toast.makeText(this, "Email us: coryslechon@gmail.com", Toast.LENGTH_SHORT).show());
+            Toast.makeText(this, "Email us: covyslechon@gmail.com", Toast.LENGTH_SHORT).show());
 
         findViewById(R.id.card_location).setOnClickListener(v ->
             Toast.makeText(this, "Visit us: 123 Sampaguita St., Manila", Toast.LENGTH_SHORT).show());
 
         BottomNavigationView bottomNavigation = findViewById(R.id.bottom_navigation);
         if (bottomNavigation != null) {
+            bottomNavigation.setSelectedItemId(R.id.nav_profile);
             bottomNavigation.setOnItemSelectedListener(item -> {
                 int itemId = item.getItemId();
                 if (itemId == R.id.nav_home) {
@@ -52,13 +53,11 @@ public class CovyContactActivity extends AppCompatActivity {
                     finish();
                     return true;
                 } else if (itemId == R.id.nav_profile) {
-                    startActivity(new Intent(CovyContactActivity.this, ProfileActivity.class));
                     finish();
                     return true;
                 }
                 return true;
             });
-            bottomNavigation.setSelectedItemId(R.id.nav_profile);
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {

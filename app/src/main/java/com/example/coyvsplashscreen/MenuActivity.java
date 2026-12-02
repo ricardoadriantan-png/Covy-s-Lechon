@@ -1,11 +1,15 @@
 package com.example.coyvsplashscreen;
 
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
-import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -28,19 +32,19 @@ public class MenuActivity extends AppCompatActivity {
         Button btnAddInasal = findViewById(R.id.btn_add_inasal);
 
         if (btnAddWhole != null) {
-            btnAddWhole.setOnClickListener(v -> Toast.makeText(this, "Added Lechon Manok (Whole) to Order!", Toast.LENGTH_SHORT).show());
+            btnAddWhole.setOnClickListener(v -> showAddedToOrderDialog("Lechon Manok (Whole)", "₱ 250"));
         }
         if (btnAddHalf != null) {
-            btnAddHalf.setOnClickListener(v -> Toast.makeText(this, "Added Lechon Manok (Half) to Order!", Toast.LENGTH_SHORT).show());
+            btnAddHalf.setOnClickListener(v -> showAddedToOrderDialog("Lechon Manok (Half)", "₱ 130"));
         }
         if (btnAddPaa != null) {
-            btnAddPaa.setOnClickListener(v -> Toast.makeText(this, "Added Paa to Order!", Toast.LENGTH_SHORT).show());
+            btnAddPaa.setOnClickListener(v -> showAddedToOrderDialog("Lechon Manok (Paa)", "₱ 40"));
         }
         if (btnAddWings != null) {
-            btnAddWings.setOnClickListener(v -> Toast.makeText(this, "Added Wings to Order!", Toast.LENGTH_SHORT).show());
+            btnAddWings.setOnClickListener(v -> showAddedToOrderDialog("Wings", "₱ 60"));
         }
         if (btnAddInasal != null) {
-            btnAddInasal.setOnClickListener(v -> Toast.makeText(this, "Added Chicken Inasal to Order!", Toast.LENGTH_SHORT).show());
+            btnAddInasal.setOnClickListener(v -> showAddedToOrderDialog("Chicken Inasal", "₱ 60"));
         }
 
         BottomNavigationView bottomNavigation = findViewById(R.id.bottom_navigation);
@@ -75,5 +79,44 @@ public class MenuActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    private void showAddedToOrderDialog(String itemName, String itemPrice) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        View dialogView = getLayoutInflater().inflate(R.layout.add, null);
+        builder.setView(dialogView);
+
+        AlertDialog dialog = builder.create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+
+        TextView tvName = dialogView.findViewById(R.id.tv_dialog_item_name);
+        TextView tvPrice = dialogView.findViewById(R.id.tv_dialog_item_price);
+        Button btnViewCart = dialogView.findViewById(R.id.btn_view_cart);
+        Button btnContinue = dialogView.findViewById(R.id.btn_continue_shopping);
+
+        if (tvName != null) {
+            tvName.setText(itemName);
+        }
+        if (tvPrice != null) {
+            tvPrice.setText(itemPrice + " x 1");
+        }
+
+        if (btnViewCart != null) {
+            btnViewCart.setOnClickListener(v -> {
+                dialog.dismiss();
+                Intent intent = new Intent(MenuActivity.this, YourOrderActivity.class);
+                intent.putExtra("item_name", itemName);
+                intent.putExtra("item_price", itemPrice);
+                startActivity(intent);
+            });
+        }
+
+        if (btnContinue != null) {
+            btnContinue.setOnClickListener(v -> dialog.dismiss());
+        }
+
+        dialog.show();
     }
 }

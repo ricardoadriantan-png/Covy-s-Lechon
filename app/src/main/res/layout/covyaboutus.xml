@@ -96,7 +96,7 @@
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="24dp"
                     android:paddingVertical="8dp"
-                    android:text="Cory&apos;s Lechon"
+                    android:text="Covy&apos;s Lechon"
                     android:textColor="@color/white"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -119,7 +119,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="About Cory&apos;s Lechon"
+                        android:text="About Covy&apos;s Lechon"
                         android:textColor="@color/black"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -129,7 +129,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:lineSpacingExtra="4dp"
-                        android:text="Cory&apos;s Lechon is dedicated to serving delicious and high-quality lechon manok made with love. We bring the best-tasting roasted chicken to your table — fresh, juicy, and always satisfying."
+                        android:text="Covy&apos;s Lechon is dedicated to serving delicious and high-quality lechon manok made with love. We bring the best-tasting roasted chicken to your table — fresh, juicy, and always satisfying."
                         android:textColor="@color/text_grey"
                         android:textSize="14sp" />
 
