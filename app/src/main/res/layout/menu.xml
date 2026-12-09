@@ -58,6 +58,18 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/iv_logo" />
 
+            <!-- Cart Button -->
+            <ImageButton
+                android:id="@+id/btn_cart"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Cart"
+                android:src="@drawable/ic_cart"
+                app:layout_constraintBottom_toBottomOf="@+id/tv_menu_title"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@+id/tv_menu_title" />
+
             <!-- Subtitle -->
             <TextView
                 android:id="@+id/tv_menu_subtitle"
@@ -89,6 +101,7 @@
                     android:layout_weight="1"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="4dp"
+                    android:background="@color/card_bg_light"
                     app:cardUseCompatPadding="true">
 
                     <LinearLayout
@@ -101,6 +114,7 @@
                         <androidx.cardview.widget.CardView
                             android:layout_width="match_parent"
                             android:layout_height="100dp"
+                            android:background="@color/card_bg_light"
                             app:cardCornerRadius="12dp">
 
                             <ImageView
@@ -153,6 +167,7 @@
                     android:layout_weight="1"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="4dp"
+                    android:background="@color/card_bg_light"
                     app:cardUseCompatPadding="true">
 
                     <!-- Blue Border Container -->
@@ -166,6 +181,7 @@
                         <androidx.cardview.widget.CardView
                             android:layout_width="match_parent"
                             android:layout_height="100dp"
+                            android:background="@color/card_bg_light"
                             app:cardCornerRadius="12dp">
 
                             <ImageView
@@ -229,6 +245,7 @@
                     android:layout_weight="1"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="4dp"
+                    android:background="@color/card_bg_light"
                     app:cardUseCompatPadding="true">
 
                     <LinearLayout
@@ -241,6 +258,7 @@
                         <androidx.cardview.widget.CardView
                             android:layout_width="match_parent"
                             android:layout_height="100dp"
+                            android:background="@color/card_bg_light"
                             app:cardCornerRadius="12dp">
 
                             <ImageView
@@ -291,6 +309,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
+                    android:background="@color/card_bg_light"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="4dp"
                     app:cardUseCompatPadding="true">
@@ -305,6 +324,7 @@
                         <androidx.cardview.widget.CardView
                             android:layout_width="match_parent"
                             android:layout_height="100dp"
+                            android:background="@color/card_bg_light"
                             app:cardCornerRadius="12dp">
 
                             <ImageView
@@ -358,6 +378,7 @@
                 android:layout_marginTop="8dp"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="4dp"
+                android:background="@color/card_bg_light"
                 app:cardUseCompatPadding="true"
                 app:layout_constraintTop_toBottomOf="@+id/row_grid_2">
 
@@ -372,6 +393,7 @@
                     <androidx.cardview.widget.CardView
                         android:layout_width="140dp"
                         android:layout_height="90dp"
+                        android:background="@color/card_bg_light"
                         app:cardCornerRadius="12dp">
 
                         <ImageView

@@ -1,11 +1,14 @@
 package com.example.coyvsplashscreen;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.cardview.widget.CardView;
 
 import java.util.Locale;
 
@@ -21,9 +24,6 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
 public class DashBoardActivity extends AppCompatActivity {
-
-    private int currentQueueNumber = 42;
-    private final int nowServingNumber = 39;
 
     private TextView tvQueueNumber;
     private TextView tvNowServing;
@@ -74,10 +74,10 @@ public class DashBoardActivity extends AppCompatActivity {
             tvWelcome.setText("WELCOME, " + savedFirstName.toUpperCase() + "!");
         }
 
-        ImageButton btnMenuTop = findViewById(R.id.btn_menu_top);
-        if (btnMenuTop != null) {
-            btnMenuTop.setOnClickListener(v -> {
-                Intent intent = new Intent(DashBoardActivity.this, MenuActivity.class);
+        ImageButton btnSettings = findViewById(R.id.btn_settings);
+        if (btnSettings != null) {
+            btnSettings.setOnClickListener(v -> {
+                Intent intent = new Intent(DashBoardActivity.this, SettingsActivity.class);
                 startActivity(intent);
             });
         }
@@ -125,10 +125,17 @@ public class DashBoardActivity extends AppCompatActivity {
                 .setTitle("Place New Order")
                 .setMessage("Would you like to place a new order and generate a queue number?")
                 .setPositiveButton("Confirm Order", (dialog, which) -> {
-                    currentQueueNumber++;
+                    SharedPreferences prefs = getSharedPreferences("CovyPrefs", MODE_PRIVATE);
+                    int qNum = prefs.getInt("queue_counter", 1);
+                    if (qNum > 30) qNum = 1;
+                    prefs.edit()
+                            .putInt("queue_counter", qNum + 1)
+                            .putInt("latest_queue_number", qNum)
+                            .putBoolean("has_active_order", true)
+                            .apply();
                     updateQueueDisplay();
                     Toast.makeText(DashBoardActivity.this,
-                            "Order Placed! Your Queue Number is #Q-" + String.format(Locale.US, "%03d", currentQueueNumber),
+                            "Order Placed! Your Queue Number is #" + String.format(Locale.US, "%02d", qNum),
                             Toast.LENGTH_LONG).show();
                 })
                 .setNegativeButton("Cancel", null)
@@ -136,12 +143,43 @@ public class DashBoardActivity extends AppCompatActivity {
     }
 
     private void updateQueueDisplay() {
-        if (tvQueueNumber != null) {
-            tvQueueNumber.setText(String.format(Locale.US, "#Q-%03d", currentQueueNumber));
-        }
-        if (tvNowServing != null) {
-            int ahead = Math.max(0, currentQueueNumber - nowServingNumber);
-            tvNowServing.setText(String.format(Locale.US, "Now Serving: #Q-%03d (%d ahead of you)", nowServingNumber, ahead));
+        SharedPreferences prefs = getSharedPreferences("CovyPrefs", MODE_PRIVATE);
+        boolean hasOrder = prefs.getBoolean("has_active_order", false);
+        CardView cvQueue = findViewById(R.id.cv_queue);
+
+        if (hasOrder) {
+            int currentQueue = prefs.getInt("latest_queue_number", 1);
+            String queueStr = String.format(Locale.US, "#%02d", currentQueue);
+
+            if (tvQueueNumber != null) {
+                tvQueueNumber.setText(queueStr);
+            }
+            if (tvNowServing != null) {
+                int prevQueue = Math.max(1, currentQueue - 3);
+                int ahead = Math.max(0, currentQueue - prevQueue);
+                tvNowServing.setText(String.format(Locale.US, "Now Serving: #%02d (%d ahead of you)", prevQueue, ahead));
+            }
+            if (cvQueue != null) {
+                cvQueue.setClickable(true);
+                cvQueue.setOnClickListener(v -> {
+                    Intent intent = new Intent(DashBoardActivity.this, OrderSuccessActivity.class);
+                    intent.putExtra("item_name", "Lechon Manok (Whole)");
+                    intent.putExtra("quantity", 1);
+                    intent.putExtra("total_price", "₱ 250");
+                    startActivity(intent);
+                });
+            }
+        } else {
+            if (tvQueueNumber != null) {
+                tvQueueNumber.setText("");
+            }
+            if (tvNowServing != null) {
+                tvNowServing.setText("No active orders");
+            }
+            if (cvQueue != null) {
+                cvQueue.setOnClickListener(null);
+                cvQueue.setClickable(false);
+            }
         }
     }
 }

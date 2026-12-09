@@ -30,6 +30,14 @@ public class MenuActivity extends AppCompatActivity {
         Button btnAddPaa = findViewById(R.id.btn_add_paa);
         Button btnAddWings = findViewById(R.id.btn_add_wings);
         Button btnAddInasal = findViewById(R.id.btn_add_inasal);
+        android.widget.ImageButton btnCart = findViewById(R.id.btn_cart);
+
+        if (btnCart != null) {
+            btnCart.setOnClickListener(v -> {
+                Intent intent = new Intent(MenuActivity.this, YourOrderActivity.class);
+                startActivity(intent);
+            });
+        }
 
         if (btnAddWhole != null) {
             btnAddWhole.setOnClickListener(v -> showAddedToOrderDialog("Lechon Manok (Whole)", "₱ 250"));

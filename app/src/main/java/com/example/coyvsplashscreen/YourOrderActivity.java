@@ -1,12 +1,15 @@
 package com.example.coyvsplashscreen;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -33,8 +36,8 @@ public class YourOrderActivity extends AppCompatActivity {
         tvItemPrice = findViewById(R.id.tv_item_price);
         tvQuantity = findViewById(R.id.tv_quantity);
         tvTotalPrice = findViewById(R.id.tv_total_price);
-        Button btnMinus = findViewById(R.id.btn_minus);
-        Button btnPlus = findViewById(R.id.btn_plus);
+        ImageButton btnMinus = findViewById(R.id.btn_minus);
+        ImageButton btnPlus = findViewById(R.id.btn_plus);
         ImageView btnDelete = findViewById(R.id.btn_delete);
         Button btnGoToCheckout = findViewById(R.id.btn_go_to_checkout);
 
@@ -86,9 +89,7 @@ public class YourOrderActivity extends AppCompatActivity {
         }
 
         if (btnGoToCheckout != null) {
-            btnGoToCheckout.setOnClickListener(v ->
-                Toast.makeText(this, "Proceeding to Checkout...", Toast.LENGTH_SHORT).show()
-            );
+            btnGoToCheckout.setOnClickListener(v -> showCheckoutConfirmationDialog());
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -106,5 +107,24 @@ public class YourOrderActivity extends AppCompatActivity {
             int total = quantity * unitPrice;
             tvTotalPrice.setText("₱ " + total);
         }
+    }
+
+    private void showCheckoutConfirmationDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("Confirm Order Checkout")
+                .setMessage("Are you ready to place your order and proceed with checkout?")
+                .setPositiveButton("Place Order", (dialog, which) -> {
+                    String itemName = tvItemName != null ? tvItemName.getText().toString() : "Lechon Manok (Whole)";
+                    String totalPrice = tvTotalPrice != null ? tvTotalPrice.getText().toString() : ("₱ " + (quantity * unitPrice));
+
+                    Intent intent = new Intent(YourOrderActivity.this, OrderSuccessActivity.class);
+                    intent.putExtra("item_name", itemName);
+                    intent.putExtra("quantity", quantity);
+                    intent.putExtra("total_price", totalPrice);
+                    startActivity(intent);
+                    finish();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 }
