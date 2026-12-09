@@ -16,6 +16,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+
 import java.util.Locale;
 
 public class AdminDashboardActivity extends AppCompatActivity {
@@ -122,6 +124,22 @@ public class AdminDashboardActivity extends AppCompatActivity {
                 updateAdminDisplay();
                 Toast.makeText(this, "Order completed and removed from active list", Toast.LENGTH_SHORT).show();
             });
+        }
+
+        BottomNavigationView adminBottomNav = findViewById(R.id.admin_bottom_navigation);
+        if (adminBottomNav != null) {
+            adminBottomNav.setOnItemSelectedListener(item -> {
+                int itemId = item.getItemId();
+                if (itemId == R.id.admin_nav_analytics) {
+                    startActivity(new Intent(AdminDashboardActivity.this, AdminAnalyticsActivity.class));
+                    finish();
+                    return true;
+                } else if (itemId == R.id.admin_nav_home) {
+                    return true;
+                }
+                return true;
+            });
+            adminBottomNav.setSelectedItemId(R.id.admin_nav_home);
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {

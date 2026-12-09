@@ -1,15 +1,24 @@
 package com.example.coyvsplashscreen;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.EventListener;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.Locale;
 
@@ -52,6 +61,23 @@ public class AdminAnalyticsActivity extends AppCompatActivity {
 
         setupFilterButtons();
         loadAnalyticsData("TODAY", 24, 6000, 142, 85, 64, 18, 92);
+        fetchCloudFirestoreData();
+
+        BottomNavigationView adminBottomNav = findViewById(R.id.admin_bottom_navigation);
+        if (adminBottomNav != null) {
+            adminBottomNav.setOnItemSelectedListener(item -> {
+                int itemId = item.getItemId();
+                if (itemId == R.id.admin_nav_home) {
+                    startActivity(new Intent(AdminAnalyticsActivity.this, AdminDashboardActivity.class));
+                    finish();
+                    return true;
+                } else if (itemId == R.id.admin_nav_analytics) {
+                    return true;
+                }
+                return true;
+            });
+            adminBottomNav.setSelectedItemId(R.id.admin_nav_analytics);
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -60,10 +86,55 @@ public class AdminAnalyticsActivity extends AppCompatActivity {
         });
     }
 
+    private void fetchCloudFirestoreData() {
+        try {
+            FirebaseFirestore.getInstance()
+                    .collection("orders")
+                    .addSnapshotListener(new EventListener<QuerySnapshot>() {
+                        @Override
+                        public void onEvent(@Nullable QuerySnapshot snapshots, @Nullable FirebaseFirestoreException e) {
+                            if (e != null || snapshots == null || snapshots.isEmpty()) return;
+                            int totalCount = snapshots.size();
+                            int wCount = 0, hCount = 0, pCount = 0, wiCount = 0, iCount = 0;
+                            int totalRev = 0;
+
+                            for (DocumentSnapshot doc : snapshots) {
+                                String item = doc.getString("itemName");
+                                Long qtyL = doc.getLong("quantity");
+                                int q = qtyL != null ? qtyL.intValue() : 1;
+                                if (item != null) {
+                                    String lower = item.toLowerCase();
+                                    if (lower.contains("whole")) {
+                                        wCount += q;
+                                        totalRev += q * 250;
+                                    } else if (lower.contains("half")) {
+                                        hCount += q;
+                                        totalRev += q * 130;
+                                    } else if (lower.contains("paa")) {
+                                        pCount += q;
+                                        totalRev += q * 40;
+                                    } else if (lower.contains("wings")) {
+                                        wiCount += q;
+                                        totalRev += q * 60;
+                                    } else if (lower.contains("inasal")) {
+                                        iCount += q;
+                                        totalRev += q * 60;
+                                    }
+                                }
+                            }
+
+                            loadAnalyticsData("CLOUD LIVE", totalCount, totalRev, wCount, hCount, pCount, wiCount, iCount);
+                        }
+                    });
+        } catch (Exception ex) {
+            // Ignored
+        }
+    }
+
     private void setupFilterButtons() {
         if (btnDay != null) btnDay.setOnClickListener(v -> {
             highlightButton(btnDay);
-            loadAnalyticsData("TODAY", 24, 6000, 142, 85, 64, 18, 92);
+            fetchCloudFirestoreData();
         });
         if (btnWeek != null) btnWeek.setOnClickListener(v -> {
             highlightButton(btnWeek);
@@ -118,11 +189,21 @@ public class AdminAnalyticsActivity extends AppCompatActivity {
         if (tvWings != null) tvWings.setText(String.format(Locale.US, "%d sold (₱ %,d)", wings, wings * 60));
         if (tvInasal != null) tvInasal.setText(String.format(Locale.US, "%d sold (₱ %,d)", inasal, inasal * 60));
 
+        // Find most and least popular
+        String[] names = {"Lechon Manok (Whole)", "Lechon Manok (Half)", "Lechon Manok (Paa)", "Wings", "Chicken Inasal"};
+        int[] counts = {whole, half, paa, wings, inasal};
+
+        int maxIdx = 0, minIdx = 0;
+        for (int i = 1; i < counts.length; i++) {
+            if (counts[i] > counts[maxIdx]) maxIdx = i;
+            if (counts[i] < counts[minIdx]) minIdx = i;
+        }
+
         if (tvMostPopular != null) {
-            tvMostPopular.setText("Lechon Manok (Whole) — " + whole + " sold");
+            tvMostPopular.setText(names[maxIdx] + " — " + counts[maxIdx] + " sold");
         }
         if (tvLeastPopular != null) {
-            tvLeastPopular.setText("Wings — " + wings + " sold");
+            tvLeastPopular.setText(names[minIdx] + " — " + counts[minIdx] + " sold");
         }
     }
 }

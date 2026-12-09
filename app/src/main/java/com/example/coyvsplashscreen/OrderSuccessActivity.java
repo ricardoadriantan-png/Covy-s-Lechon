@@ -68,6 +68,24 @@ public class OrderSuccessActivity extends AppCompatActivity {
                 .putString("active_order_status", "Preparing")
                 .apply();
 
+        // Save order to Cloud Firestore
+        try {
+            java.util.Map<String, Object> orderData = new java.util.HashMap<>();
+            orderData.put("queueNumber", queueNum);
+            orderData.put("customerName", customerName);
+            orderData.put("itemName", itemName);
+            orderData.put("quantity", qty);
+            orderData.put("totalPrice", totalPrice);
+            orderData.put("status", "Preparing");
+            orderData.put("timestamp", com.google.firebase.Timestamp.now());
+
+            com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                    .collection("orders")
+                    .add(orderData);
+        } catch (Exception e) {
+            // Ignored
+        }
+
         if (tvQueueNumber != null) {
             tvQueueNumber.setText(String.format(Locale.US, "#%02d", queueNum));
         }
