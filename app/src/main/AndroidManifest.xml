@@ -65,6 +65,9 @@
         <activity
             android:name=".AdminDashboardActivity"
             android:exported="false" />
+        <activity
+            android:name=".AdminAnalyticsActivity"
+            android:exported="false" />
 
         <service
             android:name=".MyFirebaseMessagingService"

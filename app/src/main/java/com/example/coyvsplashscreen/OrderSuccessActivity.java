@@ -39,26 +39,38 @@ public class OrderSuccessActivity extends AppCompatActivity {
         Button btnDownload = findViewById(R.id.btn_success_download);
         Button btnHome = findViewById(R.id.btn_success_home);
 
-        // Generate queue number between #01 and #30 (incrementing and wrapping)
+        // Generate queue number between #01 and max limit (incrementing and wrapping)
         SharedPreferences prefs = getSharedPreferences("CovyPrefs", MODE_PRIVATE);
+        int maxLimit = prefs.getInt("max_queue_limit", 30);
         int queueNum = prefs.getInt("queue_counter", 1);
-        if (queueNum > 30) {
+        if (queueNum > maxLimit) {
             queueNum = 1;
         }
+        // Retrieve order info from Intent
+        String itemName = getIntent().getStringExtra("item_name");
+        int qty = getIntent().getIntExtra("quantity", 1);
+        String totalPrice = getIntent().getStringExtra("total_price");
+
+        if (itemName == null || itemName.isEmpty()) itemName = "Lechon Manok (Whole)";
+        if (totalPrice == null || totalPrice.isEmpty()) totalPrice = "₱ 250";
+
+        String customerName = prefs.getString("user_name", "Valued Customer");
+        if (customerName.isEmpty()) customerName = "Valued Customer";
+
         prefs.edit()
                 .putInt("queue_counter", queueNum + 1)
                 .putInt("latest_queue_number", queueNum)
                 .putBoolean("has_active_order", true)
+                .putString("active_order_customer", customerName)
+                .putString("active_order_item", itemName)
+                .putInt("active_order_qty", qty)
+                .putString("active_order_total", totalPrice)
+                .putString("active_order_status", "Preparing")
                 .apply();
 
         if (tvQueueNumber != null) {
             tvQueueNumber.setText(String.format(Locale.US, "#%02d", queueNum));
         }
-
-        // Retrieve order info from Intent
-        String itemName = getIntent().getStringExtra("item_name");
-        int qty = getIntent().getIntExtra("quantity", 1);
-        String totalPrice = getIntent().getStringExtra("total_price");
 
         if (itemName != null && !itemName.isEmpty() && tvItemName != null) {
             tvItemName.setText(itemName);
