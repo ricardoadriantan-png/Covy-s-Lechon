@@ -51,6 +51,36 @@ public class AdminDashboardActivity extends AppCompatActivity {
             startActivity(new Intent(AdminDashboardActivity.this, AdminAnalyticsActivity.class));
         });
 
+        Button btnAdminLogout = findViewById(R.id.btn_admin_logout);
+        Button btnAdminLogoutTop = findViewById(R.id.btn_admin_logout_top);
+
+        View.OnClickListener logoutListener = v -> {
+            new AlertDialog.Builder(this)
+                    .setTitle("Logout Admin")
+                    .setMessage("Are you sure you want to log out of Admin mode?")
+                    .setPositiveButton("Logout", (dialog, which) -> {
+                        prefs.edit().putBoolean("is_direct_admin_login", false).apply();
+                        com.google.firebase.auth.FirebaseAuth.getInstance().signOut();
+                        Toast.makeText(AdminDashboardActivity.this, "Admin Logged Out Successfully", Toast.LENGTH_SHORT).show();
+                        Intent intent = new Intent(AdminDashboardActivity.this, SignInActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        finish();
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+        };
+
+        if (btnAdminLogout != null) {
+            btnAdminLogout.setOnClickListener(logoutListener);
+            btnAdminLogout.setVisibility(isDirectAdmin ? View.VISIBLE : View.GONE);
+        }
+
+        if (btnAdminLogoutTop != null) {
+            btnAdminLogoutTop.setOnClickListener(logoutListener);
+            btnAdminLogoutTop.setVisibility(isDirectAdmin ? View.VISIBLE : View.GONE);
+        }
+
         // Audit Logs Card (Only visible for Direct Admin Login from SignInActivity)
         CardView cardAuditLogs = findViewById(R.id.card_audit_logs);
         TextView tvAuditLogsContent = findViewById(R.id.tv_audit_logs_content);

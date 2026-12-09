@@ -467,6 +467,7 @@
                 android:backgroundTint="@color/orange_primary"
                 android:text="Place New Order"
                 android:textColor="@color/white"
+                android:visibility="gone"
                 app:cornerRadius="@dimen/corner_radius"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"

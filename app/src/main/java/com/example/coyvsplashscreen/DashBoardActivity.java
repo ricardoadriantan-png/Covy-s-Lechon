@@ -146,6 +146,7 @@ public class DashBoardActivity extends AppCompatActivity {
         SharedPreferences prefs = getSharedPreferences("CovyPrefs", MODE_PRIVATE);
         boolean hasOrder = prefs.getBoolean("has_active_order", false);
         CardView cvQueue = findViewById(R.id.cv_queue);
+        Button btnPlaceOrder = findViewById(R.id.btn_place_order);
 
         if (hasOrder) {
             int currentQueue = prefs.getInt("latest_queue_number", 1);
@@ -169,6 +170,10 @@ public class DashBoardActivity extends AppCompatActivity {
                     startActivity(intent);
                 });
             }
+            if (btnPlaceOrder != null) {
+                btnPlaceOrder.setVisibility(android.view.View.VISIBLE);
+                btnPlaceOrder.setOnClickListener(v -> showPlaceOrderDialog());
+            }
         } else {
             if (tvQueueNumber != null) {
                 tvQueueNumber.setText("");
@@ -179,6 +184,10 @@ public class DashBoardActivity extends AppCompatActivity {
             if (cvQueue != null) {
                 cvQueue.setOnClickListener(null);
                 cvQueue.setClickable(false);
+            }
+            if (btnPlaceOrder != null) {
+                btnPlaceOrder.setVisibility(android.view.View.GONE);
+                btnPlaceOrder.setOnClickListener(null);
             }
         }
     }
