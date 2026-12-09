@@ -2,9 +2,13 @@ package com.example.coyvsplashscreen;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
+import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -39,6 +43,28 @@ public class SettingsActivity extends AppCompatActivity {
 
         findViewById(R.id.card_about).setOnClickListener(v -> {
             startActivity(new Intent(SettingsActivity.this, AboutUsActivity.class));
+        });
+
+        findViewById(R.id.card_admin).setOnClickListener(v -> {
+            EditText input = new EditText(this);
+            input.setHint("Enter Owner Password");
+            input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+
+            new AlertDialog.Builder(this)
+                    .setTitle("Owner / Admin Portal")
+                    .setMessage("Please enter the owner password (CovysLechon123):")
+                    .setView(input)
+                    .setPositiveButton("Login", (dialog, which) -> {
+                        String pass = input.getText().toString();
+                        if (pass.equals("CovysLechon123")) {
+                            Toast.makeText(this, "Admin Access Granted", Toast.LENGTH_SHORT).show();
+                            startActivity(new Intent(SettingsActivity.this, AdminDashboardActivity.class));
+                        } else {
+                            Toast.makeText(this, "Incorrect Password", Toast.LENGTH_SHORT).show();
+                        }
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
         });
 
         BottomNavigationView bottomNavigation = findViewById(R.id.bottom_navigation);

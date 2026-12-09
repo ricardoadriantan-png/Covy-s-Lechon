@@ -72,6 +72,14 @@ public class SignInActivity extends AppCompatActivity {
             return;
         }
 
+        if (email.equalsIgnoreCase("CovysLechonAdmin.com") && pass.equals("CovysLechon123")) {
+            Toast.makeText(SignInActivity.this, "Admin Login Successful", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(SignInActivity.this, AdminDashboardActivity.class);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
         mAuth.signInWithEmailAndPassword(email, pass)
                 .addOnCompleteListener(this, task -> {
                     if (task.isSuccessful()) {

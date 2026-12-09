@@ -62,6 +62,9 @@
         <activity
             android:name=".OrderSuccessActivity"
             android:exported="false" />
+        <activity
+            android:name=".AdminDashboardActivity"
+            android:exported="false" />
 
         <service
             android:name=".MyFirebaseMessagingService"
