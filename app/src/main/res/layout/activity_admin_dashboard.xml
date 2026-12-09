@@ -107,6 +107,42 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
+            <!-- Admin Activity Audit Logs (Only visible for Direct Admin Login) -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/card_audit_logs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="6dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🔒 PORTAL ACCESS AUDIT LOGS (SUPER ADMIN ONLY)"
+                        android:textColor="@color/orange_dark"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_audit_logs_content"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:lineSpacingExtra="4dp"
+                        android:text="No portal access recorded yet."
+                        android:textColor="@color/black"
+                        android:textSize="13sp" />
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
             <!-- Live Queue Control Card -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"

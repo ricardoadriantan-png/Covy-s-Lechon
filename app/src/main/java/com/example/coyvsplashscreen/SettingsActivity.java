@@ -57,6 +57,10 @@ public class SettingsActivity extends AppCompatActivity {
                     .setPositiveButton("Login", (dialog, which) -> {
                         String pass = input.getText().toString();
                         if (pass.equals("CovysLechon123")) {
+                            getSharedPreferences("CovyPrefs", MODE_PRIVATE)
+                                    .edit()
+                                    .putBoolean("is_direct_admin_login", false)
+                                    .apply();
                             Toast.makeText(this, "Admin Access Granted", Toast.LENGTH_SHORT).show();
                             startActivity(new Intent(SettingsActivity.this, AdminDashboardActivity.class));
                         } else {

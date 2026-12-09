@@ -3,6 +3,7 @@ package com.example.coyvsplashscreen;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
@@ -12,17 +13,22 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 
 public class AdminDashboardActivity extends AppCompatActivity {
 
     private int adminQueueNum = 1;
+    private long sessionStartTime = 0;
+    private boolean isDirectAdmin = false;
     private TextView tvAdminNowServing, tvAdminTotalOrders;
     private TextView tvOrderTitle, tvOrderStatus, tvOrderDetails, tvOrderTotal;
 
@@ -32,6 +38,10 @@ public class AdminDashboardActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_admin_dashboard);
 
+        sessionStartTime = System.currentTimeMillis();
+        SharedPreferences prefs = getSharedPreferences("CovyPrefs", MODE_PRIVATE);
+        isDirectAdmin = prefs.getBoolean("is_direct_admin_login", false);
+
         FrameLayout btnExit = findViewById(R.id.btn_exit_admin);
         if (btnExit != null) {
             btnExit.setOnClickListener(v -> showExitConfirmationDialog());
@@ -40,6 +50,22 @@ public class AdminDashboardActivity extends AppCompatActivity {
         findViewById(R.id.card_open_analytics).setOnClickListener(v -> {
             startActivity(new Intent(AdminDashboardActivity.this, AdminAnalyticsActivity.class));
         });
+
+        // Audit Logs Card (Only visible for Direct Admin Login from SignInActivity)
+        CardView cardAuditLogs = findViewById(R.id.card_audit_logs);
+        TextView tvAuditLogsContent = findViewById(R.id.tv_audit_logs_content);
+
+        if (cardAuditLogs != null) {
+            if (isDirectAdmin) {
+                cardAuditLogs.setVisibility(View.VISIBLE);
+                String logs = prefs.getString("admin_audit_logs", "No portal access recorded yet.");
+                if (tvAuditLogsContent != null) {
+                    tvAuditLogsContent.setText(logs);
+                }
+            } else {
+                cardAuditLogs.setVisibility(View.GONE);
+            }
+        }
 
         tvAdminNowServing = findViewById(R.id.tv_admin_now_serving);
         tvAdminTotalOrders = findViewById(R.id.tv_admin_total_orders);
@@ -56,7 +82,6 @@ public class AdminDashboardActivity extends AppCompatActivity {
         Button btnReady = findViewById(R.id.btn_status_ready);
         Button btnComplete = findViewById(R.id.btn_status_complete);
 
-        SharedPreferences prefs = getSharedPreferences("CovyPrefs", MODE_PRIVATE);
         adminQueueNum = prefs.getInt("latest_queue_number", 1);
         int maxLimit = prefs.getInt("max_queue_limit", 30);
 
@@ -156,6 +181,36 @@ public class AdminDashboardActivity extends AppCompatActivity {
         });
 
         updateAdminDisplay();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        recordPortalAccessLog();
+    }
+
+    private void recordPortalAccessLog() {
+        if (!isDirectAdmin && sessionStartTime > 0) {
+            long durationSec = (System.currentTimeMillis() - sessionStartTime) / 1000;
+            if (durationSec <= 0) durationSec = 1;
+
+            long mins = durationSec / 60;
+            long secs = durationSec % 60;
+            String durationStr = (mins > 0 ? mins + "m " : "") + secs + "s";
+
+            String timeStr = new SimpleDateFormat("MMM dd, yyyy - hh:mm a", Locale.US).format(new Date(sessionStartTime));
+            String newLogEntry = "• Portal Access on " + timeStr + "\n  Duration: " + durationStr + "\n";
+
+            SharedPreferences prefs = getSharedPreferences("CovyPrefs", MODE_PRIVATE);
+            String existingLogs = prefs.getString("admin_audit_logs", "");
+            if (existingLogs.equals("No portal access recorded yet.")) {
+                existingLogs = "";
+            }
+
+            String updatedLogs = newLogEntry + "\n" + existingLogs;
+            prefs.edit().putString("admin_audit_logs", updatedLogs.trim()).apply();
+            sessionStartTime = 0;
+        }
     }
 
     private void showExitConfirmationDialog() {
