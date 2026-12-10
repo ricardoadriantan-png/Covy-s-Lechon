@@ -221,8 +221,8 @@ Covy-s-Lechon/
 
 | Member | Role |
 | --- | --- |
-| John Harvey Astaca-an | Researcher / Backend Developer |
-| Niño Ayog | Researcher / Backend Developer |
+| John Harvey Astaca-an | Researcher / |
+| Niño Ayog | Researcher / |
 | Stefany Baliar | UI/UX Designer |
 | Aron James Beronio | UI/UX Designer |
 | Efrelyn Kiay | Tester / QA / Documentation Lead |
