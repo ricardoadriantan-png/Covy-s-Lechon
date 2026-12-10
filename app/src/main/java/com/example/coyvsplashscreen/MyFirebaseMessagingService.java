@@ -11,8 +11,14 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
@@ -23,11 +29,26 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
     public void onNewToken(@NonNull String token) {
         super.onNewToken(token);
         Log.d(TAG, "Refreshed FCM Registration Token: " + token);
-        // Save FCM token in SharedPreferences or send to server
         getSharedPreferences("CovyPrefs", MODE_PRIVATE)
                 .edit()
                 .putString("fcm_token", token)
                 .apply();
+
+        // Register FCM token with Firestore backend
+        try {
+            FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+            if (currentUser != null) {
+                Map<String, Object> tokenData = new HashMap<>();
+                tokenData.put("fcmToken", token);
+                tokenData.put("updatedAt", com.google.firebase.Timestamp.now());
+                FirebaseFirestore.getInstance()
+                        .collection("fcm_tokens")
+                        .document(currentUser.getUid())
+                        .set(tokenData);
+            }
+        } catch (Exception e) {
+            // Ignored
+        }
     }
 
     @Override

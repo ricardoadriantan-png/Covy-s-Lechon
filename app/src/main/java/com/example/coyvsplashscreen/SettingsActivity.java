@@ -15,6 +15,9 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class SettingsActivity extends AppCompatActivity {
 
@@ -52,19 +55,29 @@ public class SettingsActivity extends AppCompatActivity {
 
             new AlertDialog.Builder(this)
                     .setTitle("Owner / Admin Portal")
-                    .setMessage("Please enter the owner password (CovysLechon123):")
+                    .setMessage("Please enter the owner/admin password:")
                     .setView(input)
                     .setPositiveButton("Login", (dialog, which) -> {
-                        String pass = input.getText().toString();
-                        if (pass.equals("CovysLechon123")) {
-                            getSharedPreferences("CovyPrefs", MODE_PRIVATE)
-                                    .edit()
-                                    .putBoolean("is_direct_admin_login", false)
-                                    .apply();
-                            Toast.makeText(this, "Admin Access Granted", Toast.LENGTH_SHORT).show();
-                            startActivity(new Intent(SettingsActivity.this, AdminDashboardActivity.class));
+                        String pass = input.getText().toString().trim();
+                        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+                        if (currentUser != null && currentUser.getEmail() != null) {
+                            FirebaseFirestore.getInstance().collection("admins").document(currentUser.getEmail()).get()
+                                    .addOnSuccessListener(documentSnapshot -> {
+                                        String storedPass = documentSnapshot.getString("adminPassword");
+                                        if (documentSnapshot.exists() && storedPass != null && storedPass.equals(pass)) {
+                                            getSharedPreferences("CovyPrefs", MODE_PRIVATE)
+                                                    .edit()
+                                                    .putBoolean("is_direct_admin_login", false)
+                                                    .apply();
+                                            Toast.makeText(this, "Admin Access Granted", Toast.LENGTH_SHORT).show();
+                                            startActivity(new Intent(SettingsActivity.this, AdminDashboardActivity.class));
+                                        } else {
+                                            Toast.makeText(this, "Incorrect Admin Password", Toast.LENGTH_SHORT).show();
+                                        }
+                                    })
+                                    .addOnFailureListener(e -> Toast.makeText(this, "Admin verification failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
                         } else {
-                            Toast.makeText(this, "Incorrect Password", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "Please sign in as an admin user first.", Toast.LENGTH_LONG).show();
                         }
                     })
                     .setNegativeButton("Cancel", null)

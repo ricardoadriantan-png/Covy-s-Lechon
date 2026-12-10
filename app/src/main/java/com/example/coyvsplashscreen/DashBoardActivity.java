@@ -2,19 +2,19 @@ package com.example.coyvsplashscreen;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.cardview.widget.CardView;
-
-import java.util.Locale;
-
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -22,6 +22,8 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+
+import java.util.Locale;
 
 public class DashBoardActivity extends AppCompatActivity {
 
@@ -35,11 +37,22 @@ public class DashBoardActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_dashboard);
 
+        // Request POST_NOTIFICATIONS runtime permission on Android 13+ (API 33+)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(
+                        this,
+                        new String[]{android.Manifest.permission.POST_NOTIFICATIONS},
+                        101
+                );
+            }
+        }
+
         tvQueueNumber = findViewById(R.id.tv_queue_number);
         tvNowServing = findViewById(R.id.tv_now_serving);
         tvWelcome = findViewById(R.id.tv_welcome);
 
-        // Display user's first name from local SharedPreferences, Firebase Auth displayName, or email fallback
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         String savedFirstName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("first_name", "");
 
@@ -126,13 +139,16 @@ public class DashBoardActivity extends AppCompatActivity {
                 .setMessage("Would you like to place a new order and generate a queue number?")
                 .setPositiveButton("Confirm Order", (dialog, which) -> {
                     SharedPreferences prefs = getSharedPreferences("CovyPrefs", MODE_PRIVATE);
-                    int qNum = prefs.getInt("queue_counter", 1);
-                    if (qNum > 30) qNum = 1;
-                    prefs.edit()
-                            .putInt("queue_counter", qNum + 1)
-                            .putInt("latest_queue_number", qNum)
-                            .putBoolean("has_active_order", true)
-                            .apply();
+                    int qNum = prefs.getInt("latest_queue_number", 0);
+                    if (qNum == 0) {
+                        qNum = prefs.getInt("queue_counter", 1);
+                        if (qNum > 30) qNum = 1;
+                        prefs.edit()
+                                .putInt("queue_counter", qNum + 1)
+                                .putInt("latest_queue_number", qNum)
+                                .putBoolean("has_active_order", true)
+                                .apply();
+                    }
                     updateQueueDisplay();
                     Toast.makeText(DashBoardActivity.this,
                             "Order Placed! Your Queue Number is #" + String.format(Locale.US, "%02d", qNum),

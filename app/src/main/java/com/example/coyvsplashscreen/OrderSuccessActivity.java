@@ -20,6 +20,10 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
+
 import java.io.OutputStream;
 import java.util.Locale;
 
@@ -39,14 +43,23 @@ public class OrderSuccessActivity extends AppCompatActivity {
         Button btnDownload = findViewById(R.id.btn_success_download);
         Button btnHome = findViewById(R.id.btn_success_home);
 
-        // Generate queue number between #01 and max limit (incrementing and wrapping)
         SharedPreferences prefs = getSharedPreferences("CovyPrefs", MODE_PRIVATE);
-        int maxLimit = prefs.getInt("max_queue_limit", 30);
-        int queueNum = prefs.getInt("queue_counter", 1);
-        if (queueNum > maxLimit) {
-            queueNum = 1;
+        boolean hasActiveOrder = prefs.getBoolean("has_active_order", false);
+        int queueNum = prefs.getInt("latest_queue_number", 0);
+
+        if (!hasActiveOrder || queueNum <= 0) {
+            int maxLimit = prefs.getInt("max_queue_limit", 30);
+            queueNum = prefs.getInt("queue_counter", 1);
+            if (queueNum > maxLimit) {
+                queueNum = 1;
+            }
+            prefs.edit()
+                    .putInt("queue_counter", queueNum + 1)
+                    .putInt("latest_queue_number", queueNum)
+                    .putBoolean("has_active_order", true)
+                    .apply();
         }
-        // Retrieve order info from Intent
+
         String itemName = getIntent().getStringExtra("item_name");
         int qty = getIntent().getIntExtra("quantity", 1);
         String totalPrice = getIntent().getStringExtra("total_price");
@@ -58,9 +71,6 @@ public class OrderSuccessActivity extends AppCompatActivity {
         if (customerName.isEmpty()) customerName = "Valued Customer";
 
         prefs.edit()
-                .putInt("queue_counter", queueNum + 1)
-                .putInt("latest_queue_number", queueNum)
-                .putBoolean("has_active_order", true)
                 .putString("active_order_customer", customerName)
                 .putString("active_order_item", itemName)
                 .putInt("active_order_qty", qty)
@@ -68,9 +78,13 @@ public class OrderSuccessActivity extends AppCompatActivity {
                 .putString("active_order_status", "Preparing")
                 .apply();
 
-        // Save order to Cloud Firestore
+        // Save order to Cloud Firestore with customer UID and document ID tracking
         try {
+            FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+            String userId = currentUser != null ? currentUser.getUid() : "anonymous";
+
             java.util.Map<String, Object> orderData = new java.util.HashMap<>();
+            orderData.put("userId", userId);
             orderData.put("queueNumber", queueNum);
             orderData.put("customerName", customerName);
             orderData.put("itemName", itemName);
@@ -79,11 +93,17 @@ public class OrderSuccessActivity extends AppCompatActivity {
             orderData.put("status", "Preparing");
             orderData.put("timestamp", com.google.firebase.Timestamp.now());
 
-            com.google.firebase.firestore.FirebaseFirestore.getInstance()
+            FirebaseFirestore.getInstance()
                     .collection("orders")
-                    .add(orderData);
+                    .add(orderData)
+                    .addOnSuccessListener(documentReference -> {
+                        String orderDocId = documentReference.getId();
+                        prefs.edit().putString("active_order_doc_id", orderDocId).apply();
+                        Toast.makeText(OrderSuccessActivity.this, "Order successfully saved to cloud!", Toast.LENGTH_SHORT).show();
+                    })
+                    .addOnFailureListener(e -> Toast.makeText(OrderSuccessActivity.this, "Failed to save order to cloud: " + e.getMessage(), Toast.LENGTH_LONG).show());
         } catch (Exception e) {
-            // Ignored
+            Toast.makeText(OrderSuccessActivity.this, "Error saving order: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
 
         if (tvQueueNumber != null) {

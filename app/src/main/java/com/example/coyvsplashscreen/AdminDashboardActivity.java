@@ -19,6 +19,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -166,7 +167,33 @@ public class AdminDashboardActivity extends AppCompatActivity {
             btnReady.setOnClickListener(v -> {
                 prefs.edit().putString("active_order_status", "Ready for Pickup").apply();
                 updateAdminDisplay();
-                Toast.makeText(this, "Order marked as Ready for Pickup", Toast.LENGTH_SHORT).show();
+
+                String orderDocId = prefs.getString("active_order_doc_id", "");
+                int currentQueue = prefs.getInt("latest_queue_number", 1);
+
+                if (!orderDocId.isEmpty()) {
+                    FirebaseFirestore.getInstance()
+                            .collection("orders")
+                            .document(orderDocId)
+                            .update("status", "Ready for Pickup")
+                            .addOnSuccessListener(aVoid -> Toast.makeText(this, "Order marked Ready and notification sent to customer!", Toast.LENGTH_SHORT).show())
+                            .addOnFailureListener(e -> Toast.makeText(this, "Status updated locally (Cloud sync failed)", Toast.LENGTH_SHORT).show());
+                } else {
+                    FirebaseFirestore.getInstance()
+                            .collection("orders")
+                            .whereEqualTo("queueNumber", currentQueue)
+                            .get()
+                            .addOnSuccessListener(querySnapshot -> {
+                                if (!querySnapshot.isEmpty()) {
+                                    String docId = querySnapshot.getDocuments().get(0).getId();
+                                    FirebaseFirestore.getInstance()
+                                            .collection("orders")
+                                            .document(docId)
+                                            .update("status", "Ready for Pickup");
+                                }
+                            });
+                    Toast.makeText(this, "Order marked as Ready for Pickup", Toast.LENGTH_SHORT).show();
+                }
             });
         }
 
@@ -177,6 +204,31 @@ public class AdminDashboardActivity extends AppCompatActivity {
                         .putString("active_order_status", "Completed")
                         .apply();
                 updateAdminDisplay();
+
+                String orderDocId = prefs.getString("active_order_doc_id", "");
+                int currentQueue = prefs.getInt("latest_queue_number", 1);
+
+                if (!orderDocId.isEmpty()) {
+                    FirebaseFirestore.getInstance()
+                            .collection("orders")
+                            .document(orderDocId)
+                            .update("status", "Completed");
+                } else {
+                    FirebaseFirestore.getInstance()
+                            .collection("orders")
+                            .whereEqualTo("queueNumber", currentQueue)
+                            .get()
+                            .addOnSuccessListener(querySnapshot -> {
+                                if (!querySnapshot.isEmpty()) {
+                                    String docId = querySnapshot.getDocuments().get(0).getId();
+                                    FirebaseFirestore.getInstance()
+                                            .collection("orders")
+                                            .document(docId)
+                                            .update("status", "Completed");
+                                }
+                            });
+                }
+
                 Toast.makeText(this, "Order completed and removed from active list", Toast.LENGTH_SHORT).show();
             });
         }
@@ -232,7 +284,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
             String newLogEntry = "• Portal Access on " + timeStr + "\n  Duration: " + durationStr + "\n";
 
             SharedPreferences prefs = getSharedPreferences("CovyPrefs", MODE_PRIVATE);
-            String existingLogs = prefs.getString("admin_audit_logs", "");
+            String existingLogs = prefs.getString("admin_audit_logs", "No portal access recorded yet.");
             if (existingLogs.equals("No portal access recorded yet.")) {
                 existingLogs = "";
             }

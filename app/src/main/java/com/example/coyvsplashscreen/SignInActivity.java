@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class SignInActivity extends AppCompatActivity {
     private FirebaseAuth mAuth;
@@ -72,26 +73,37 @@ public class SignInActivity extends AppCompatActivity {
             return;
         }
 
-        if (email.equalsIgnoreCase("CovysLechonAdmin.com") && pass.equals("CovysLechon123")) {
-            getSharedPreferences("CovyPrefs", MODE_PRIVATE)
-                    .edit()
-                    .putBoolean("is_direct_admin_login", true)
-                    .apply();
-            Toast.makeText(SignInActivity.this, "Admin Login Successful", Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(SignInActivity.this, AdminDashboardActivity.class);
-            startActivity(intent);
-            finish();
-            return;
-        }
-
+        // Authenticate via Firebase Auth and verify admin role server-side in Firestore
         mAuth.signInWithEmailAndPassword(email, pass)
                 .addOnCompleteListener(this, task -> {
                     if (task.isSuccessful()) {
                         FirebaseUser user = mAuth.getCurrentUser();
-                        Toast.makeText(SignInActivity.this, "Login Successful", Toast.LENGTH_SHORT).show();
-                        Intent intent = new Intent(SignInActivity.this, DashBoardActivity.class);
-                        startActivity(intent);
-                        finish();
+                        if (user != null && user.getEmail() != null) {
+                            FirebaseFirestore.getInstance().collection("admins").document(user.getEmail()).get()
+                                    .addOnSuccessListener(documentSnapshot -> {
+                                        if (documentSnapshot.exists() && Boolean.TRUE.equals(documentSnapshot.getBoolean("isAdmin"))) {
+                                            getSharedPreferences("CovyPrefs", MODE_PRIVATE)
+                                                    .edit()
+                                                    .putBoolean("is_direct_admin_login", true)
+                                                    .apply();
+                                            Toast.makeText(SignInActivity.this, "Admin Login Successful", Toast.LENGTH_SHORT).show();
+                                            Intent intent = new Intent(SignInActivity.this, AdminDashboardActivity.class);
+                                            startActivity(intent);
+                                            finish();
+                                        } else {
+                                            Toast.makeText(SignInActivity.this, "Login Successful", Toast.LENGTH_SHORT).show();
+                                            Intent intent = new Intent(SignInActivity.this, DashBoardActivity.class);
+                                            startActivity(intent);
+                                            finish();
+                                        }
+                                    })
+                                    .addOnFailureListener(e -> {
+                                        Toast.makeText(SignInActivity.this, "Login Successful", Toast.LENGTH_SHORT).show();
+                                        Intent intent = new Intent(SignInActivity.this, DashBoardActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    });
+                        }
                     } else {
                         Toast.makeText(SignInActivity.this, "Authentication Failed: " + task.getException().getMessage(),
                                 Toast.LENGTH_LONG).show();

@@ -111,12 +111,21 @@ public class MenuActivity extends AppCompatActivity {
             tvPrice.setText(itemPrice + " x 1");
         }
 
+        int priceVal = 250;
+        try {
+            String digits = itemPrice.replaceAll("[^0-9]", "");
+            if (!digits.isEmpty()) {
+                priceVal = Integer.parseInt(digits);
+            }
+        } catch (Exception e) {
+            // fallback
+        }
+        CartManager.addItem(itemName, priceVal, 1);
+
         if (btnViewCart != null) {
             btnViewCart.setOnClickListener(v -> {
                 dialog.dismiss();
                 Intent intent = new Intent(MenuActivity.this, YourOrderActivity.class);
-                intent.putExtra("item_name", itemName);
-                intent.putExtra("item_price", itemPrice);
                 startActivity(intent);
             });
         }

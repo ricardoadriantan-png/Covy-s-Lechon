@@ -74,7 +74,6 @@ public class ProfileActivity extends AppCompatActivity {
         ivAvatar = findViewById(R.id.iv_avatar);
         View btnCameraAvatar = findViewById(R.id.btn_camera_avatar);
 
-        // Load saved profile image if available
         String savedImageUriStr = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("profile_image_uri", "");
         if (!savedImageUriStr.isEmpty() && ivAvatar != null) {
             try {
@@ -105,72 +104,23 @@ public class ProfileActivity extends AppCompatActivity {
             Toast.makeText(this, "Settings button not found!", Toast.LENGTH_SHORT).show();
         }
 
-        // Display user's full name (FirstName + LastName) from SharedPreferences, Firebase Auth displayName, or email fallback
-        FirebaseUser currentUser = mAuth.getCurrentUser();
-        String firstName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("first_name", "");
-        String lastName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("last_name", "");
-        String displayFullName = "";
-
-        if (!firstName.isEmpty() || !lastName.isEmpty()) {
-            displayFullName = (firstName + " " + lastName).trim();
-        }
-
-        if (displayFullName.isEmpty()) {
-            displayFullName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_name", "");
-        }
-
-        if (displayFullName.isEmpty() && currentUser != null && currentUser.getDisplayName() != null && !currentUser.getDisplayName().isEmpty()) {
-            displayFullName = currentUser.getDisplayName();
-        }
-
-        if (displayFullName.isEmpty() && currentUser != null && currentUser.getEmail() != null) {
-            String emailStr = currentUser.getEmail();
-            int atIndex = emailStr.indexOf('@');
-            if (atIndex > 0) {
-                displayFullName = emailStr.substring(0, atIndex);
-            }
-        }
-
-        if (displayFullName.isEmpty()) {
-            displayFullName = "Valued Customer";
-        }
-
-        if (tvCustomerName != null) {
-            tvCustomerName.setText(displayFullName);
-        }
-
-        // Phone Number
-        String phone = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_phone", "");
-        if (phone.isEmpty()) {
-            phone = "Not provided";
-        }
-        if (tvPhoneNumber != null) {
-            tvPhoneNumber.setText(phone);
-        }
-
-        // Email Address
-        String email = currentUser != null && currentUser.getEmail() != null ? currentUser.getEmail() : "Not logged in";
-        if (tvEmailAddress != null) {
-            tvEmailAddress.setText(email);
-        }
-
-        // Home Address
-        String address = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_address", "");
-        if (address.isEmpty()) {
-            address = "Not provided";
-        }
-        if (tvHomeAddress != null) {
-            tvHomeAddress.setText(address);
-        }
-
         if (btnEditProfile != null) {
-            btnEditProfile.setOnClickListener(v -> checkAndOpenImagePicker());
+            btnEditProfile.setEnabled(true);
+            btnEditProfile.setOnClickListener(v -> {
+                Intent intent = new Intent(ProfileActivity.this, EditProfileActivity.class);
+                startActivity(intent);
+            });
         }
+
+        loadProfileData();
 
         Button btnLogout = findViewById(R.id.btn_logout);
         if (btnLogout != null) {
             btnLogout.setOnClickListener(v -> {
                 mAuth.signOut();
+                // Clear customer preferences and cart upon logout
+                getSharedPreferences("CovyPrefs", MODE_PRIVATE).edit().clear().apply();
+                CartManager.clear();
                 Toast.makeText(ProfileActivity.this, "Logged Out Successfully", Toast.LENGTH_SHORT).show();
                 Intent intent = new Intent(ProfileActivity.this, SignInActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -211,6 +161,78 @@ public class ProfileActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        BottomNavigationView bottomNavigation =
+                findViewById(R.id.bottom_navigation);
+
+        if (bottomNavigation != null) {
+            bottomNavigation.getMenu()
+                    .findItem(R.id.nav_profile)
+                    .setChecked(true);
+        }
+
+        loadProfileData();
+    }
+
+    private void loadProfileData() {
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        String firstName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("first_name", "");
+        String lastName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("last_name", "");
+        String displayFullName = "";
+
+        if (!firstName.isEmpty() || !lastName.isEmpty()) {
+            displayFullName = (firstName + " " + lastName).trim();
+        }
+
+        if (displayFullName.isEmpty()) {
+            displayFullName = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_name", "");
+        }
+
+        if (displayFullName.isEmpty() && currentUser != null && currentUser.getDisplayName() != null && !currentUser.getDisplayName().isEmpty()) {
+            displayFullName = currentUser.getDisplayName();
+        }
+
+        if (displayFullName.isEmpty() && currentUser != null && currentUser.getEmail() != null) {
+            String emailStr = currentUser.getEmail();
+            int atIndex = emailStr.indexOf('@');
+            if (atIndex > 0) {
+                displayFullName = emailStr.substring(0, atIndex);
+            }
+        }
+
+        if (displayFullName.isEmpty()) {
+            displayFullName = "Valued Customer";
+        }
+
+        if (tvCustomerName != null) {
+            tvCustomerName.setText(displayFullName);
+        }
+
+        String phone = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_phone", "");
+        if (phone.isEmpty()) {
+            phone = "Not provided";
+        }
+        if (tvPhoneNumber != null) {
+            tvPhoneNumber.setText(phone);
+        }
+
+        String email = currentUser != null && currentUser.getEmail() != null ? currentUser.getEmail() : "Not logged in";
+        if (tvEmailAddress != null) {
+            tvEmailAddress.setText(email);
+        }
+
+        String address = getSharedPreferences("CovyPrefs", MODE_PRIVATE).getString("user_address", "");
+        if (address.isEmpty()) {
+            address = "Not provided";
+        }
+        if (tvHomeAddress != null) {
+            tvHomeAddress.setText(address);
+        }
     }
 
     private void checkAndOpenImagePicker() {

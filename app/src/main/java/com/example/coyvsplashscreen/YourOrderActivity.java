@@ -2,9 +2,11 @@ package com.example.coyvsplashscreen;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
 import android.widget.Button;
-import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -15,11 +17,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.List;
+import java.util.Locale;
+
 public class YourOrderActivity extends AppCompatActivity {
 
-    private int quantity = 1;
-    private int unitPrice = 250;
-    private TextView tvQuantity, tvTotalPrice, tvItemName, tvItemPrice;
+    private LinearLayout cartItemsContainer;
+    private TextView tvTotalPrice;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,64 +36,32 @@ public class YourOrderActivity extends AppCompatActivity {
             btnBack.setOnClickListener(v -> finish());
         }
 
-        tvItemName = findViewById(R.id.tv_item_name);
-        tvItemPrice = findViewById(R.id.tv_item_price);
-        tvQuantity = findViewById(R.id.tv_quantity);
+        cartItemsContainer = findViewById(R.id.layout_cart_items_container);
         tvTotalPrice = findViewById(R.id.tv_total_price);
-        ImageButton btnMinus = findViewById(R.id.btn_minus);
-        ImageButton btnPlus = findViewById(R.id.btn_plus);
-        ImageView btnDelete = findViewById(R.id.btn_delete);
         Button btnGoToCheckout = findViewById(R.id.btn_go_to_checkout);
 
-        // Retrieve passed item details from Intent if available
-        String itemName = getIntent().getStringExtra("item_name");
-        String itemPriceStr = getIntent().getStringExtra("item_price"); // e.g. "₱ 250"
-
-        if (itemName != null && !itemName.isEmpty() && tvItemName != null) {
-            tvItemName.setText(itemName);
-        }
-
-        if (itemPriceStr != null && !itemPriceStr.isEmpty()) {
-            if (tvItemPrice != null) {
-                tvItemPrice.setText(itemPriceStr);
-            }
+        String singleItemName = getIntent().getStringExtra("item_name");
+        String singleItemPriceStr = getIntent().getStringExtra("item_price");
+        if (singleItemName != null && !singleItemName.isEmpty() && CartManager.getItems().isEmpty()) {
+            int p = 250;
             try {
-                String digits = itemPriceStr.replaceAll("[^0-9]", "");
-                if (!digits.isEmpty()) {
-                    unitPrice = Integer.parseInt(digits);
+                if (singleItemPriceStr != null) {
+                    p = Integer.parseInt(singleItemPriceStr.replaceAll("[^0-9]", ""));
                 }
-            } catch (Exception e) {
-                unitPrice = 250;
-            }
+            } catch (Exception e) {}
+            CartManager.addItem(singleItemName, p, 1);
         }
 
-        updateQuantityAndTotal();
-
-        if (btnMinus != null) {
-            btnMinus.setOnClickListener(v -> {
-                if (quantity > 1) {
-                    quantity--;
-                    updateQuantityAndTotal();
-                }
-            });
-        }
-
-        if (btnPlus != null) {
-            btnPlus.setOnClickListener(v -> {
-                quantity++;
-                updateQuantityAndTotal();
-            });
-        }
-
-        if (btnDelete != null) {
-            btnDelete.setOnClickListener(v -> {
-                Toast.makeText(this, "Item removed from order", Toast.LENGTH_SHORT).show();
-                finish();
-            });
-        }
+        refreshCartUI();
 
         if (btnGoToCheckout != null) {
-            btnGoToCheckout.setOnClickListener(v -> showCheckoutConfirmationDialog());
+            btnGoToCheckout.setOnClickListener(v -> {
+                if (CartManager.getItems().isEmpty()) {
+                    Toast.makeText(this, "Your cart is empty", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                showCheckoutConfirmationDialog();
+            });
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -99,28 +71,87 @@ public class YourOrderActivity extends AppCompatActivity {
         });
     }
 
-    private void updateQuantityAndTotal() {
-        if (tvQuantity != null) {
-            tvQuantity.setText(String.valueOf(quantity));
+    private void refreshCartUI() {
+        if (cartItemsContainer == null) return;
+        cartItemsContainer.removeAllViews();
+
+        List<CartItem> items = CartManager.getItems();
+        LayoutInflater inflater = LayoutInflater.from(this);
+
+        for (int i = 0; i < items.size(); i++) {
+            final int index = i;
+            CartItem item = items.get(i);
+
+            View rowView = inflater.inflate(R.layout.item_cart_row, cartItemsContainer, false);
+            TextView tvName = rowView.findViewById(R.id.tv_item_name);
+            TextView tvPrice = rowView.findViewById(R.id.tv_item_price);
+            TextView tvQty = rowView.findViewById(R.id.tv_quantity);
+            ImageView btnMinus = rowView.findViewById(R.id.btn_minus);
+            ImageView btnPlus = rowView.findViewById(R.id.btn_plus);
+            ImageView btnDelete = rowView.findViewById(R.id.btn_delete);
+
+            if (tvName != null) tvName.setText(item.getName());
+            if (tvPrice != null) tvPrice.setText(String.format(Locale.US, "₱ %d", item.getPrice()));
+            if (tvQty != null) tvQty.setText(String.valueOf(item.getQuantity()));
+
+            if (btnMinus != null) {
+                btnMinus.setOnClickListener(v -> {
+                    if (item.getQuantity() > 1) {
+                        item.setQuantity(item.getQuantity() - 1);
+                        refreshCartUI();
+                    }
+                });
+            }
+
+            if (btnPlus != null) {
+                btnPlus.setOnClickListener(v -> {
+                    item.setQuantity(item.getQuantity() + 1);
+                    refreshCartUI();
+                });
+            }
+
+            if (btnDelete != null) {
+                btnDelete.setOnClickListener(v -> {
+                    CartManager.removeItem(index);
+                    refreshCartUI();
+                    Toast.makeText(this, "Item removed from cart", Toast.LENGTH_SHORT).show();
+                });
+            }
+
+            cartItemsContainer.addView(rowView);
         }
+
+        int total = CartManager.getTotalPrice();
         if (tvTotalPrice != null) {
-            int total = quantity * unitPrice;
-            tvTotalPrice.setText("₱ " + total);
+            tvTotalPrice.setText(String.format(Locale.US, "₱ %d", total));
         }
     }
 
     private void showCheckoutConfirmationDialog() {
         new AlertDialog.Builder(this)
                 .setTitle("Confirm Order Checkout")
-                .setMessage("Are you ready to place your order and proceed with checkout?")
+                .setMessage("Are you sure you want to place your order with all items in your cart?")
                 .setPositiveButton("Place Order", (dialog, which) -> {
-                    String itemName = tvItemName != null ? tvItemName.getText().toString() : "Lechon Manok (Whole)";
-                    String totalPrice = tvTotalPrice != null ? tvTotalPrice.getText().toString() : ("₱ " + (quantity * unitPrice));
+                    List<CartItem> items = CartManager.getItems();
+                    if (items.isEmpty()) return;
+
+                    StringBuilder summaryName = new StringBuilder();
+                    int totalQty = 0;
+                    for (CartItem item : items) {
+                        if (summaryName.length() > 0) summaryName.append(", ");
+                        summaryName.append(item.getName()).append(" (x").append(item.getQuantity()).append(")");
+                        totalQty += item.getQuantity();
+                    }
+
+                    int totalAmount = CartManager.getTotalPrice();
+                    String totalPriceStr = String.format(Locale.US, "₱ %d", totalAmount);
+
+                    CartManager.clear();
 
                     Intent intent = new Intent(YourOrderActivity.this, OrderSuccessActivity.class);
-                    intent.putExtra("item_name", itemName);
-                    intent.putExtra("quantity", quantity);
-                    intent.putExtra("total_price", totalPrice);
+                    intent.putExtra("item_name", summaryName.toString());
+                    intent.putExtra("quantity", totalQty);
+                    intent.putExtra("total_price", totalPriceStr);
                     startActivity(intent);
                     finish();
                 })

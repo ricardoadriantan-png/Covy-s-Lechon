@@ -7,18 +7,15 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.EventListener;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.FirebaseFirestoreException;
-import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.Locale;
 
@@ -60,8 +57,7 @@ public class AdminAnalyticsActivity extends AppCompatActivity {
         btn1y = findViewById(R.id.btn_filter_1y);
 
         setupFilterButtons();
-        loadAnalyticsData("TODAY", 24, 6000, 142, 85, 64, 18, 92);
-        fetchCloudFirestoreData();
+        fetchAnalyticsForPeriod("TODAY", 24 * 60 * 60 * 1000L, btnDay);
 
         BottomNavigationView adminBottomNav = findViewById(R.id.admin_bottom_navigation);
         if (adminBottomNav != null) {
@@ -86,76 +82,83 @@ public class AdminAnalyticsActivity extends AppCompatActivity {
         });
     }
 
-    private void fetchCloudFirestoreData() {
-        try {
-            FirebaseFirestore.getInstance()
-                    .collection("orders")
-                    .addSnapshotListener(new EventListener<QuerySnapshot>() {
-                        @Override
-                        public void onEvent(@Nullable QuerySnapshot snapshots, @Nullable FirebaseFirestoreException e) {
-                            if (e != null || snapshots == null || snapshots.isEmpty()) return;
-                            int totalCount = snapshots.size();
-                            int wCount = 0, hCount = 0, pCount = 0, wiCount = 0, iCount = 0;
-                            int totalRev = 0;
-
-                            for (DocumentSnapshot doc : snapshots) {
-                                String item = doc.getString("itemName");
-                                Long qtyL = doc.getLong("quantity");
-                                int q = qtyL != null ? qtyL.intValue() : 1;
-                                if (item != null) {
-                                    String lower = item.toLowerCase();
-                                    if (lower.contains("whole")) {
-                                        wCount += q;
-                                        totalRev += q * 250;
-                                    } else if (lower.contains("half")) {
-                                        hCount += q;
-                                        totalRev += q * 130;
-                                    } else if (lower.contains("paa")) {
-                                        pCount += q;
-                                        totalRev += q * 40;
-                                    } else if (lower.contains("wings")) {
-                                        wiCount += q;
-                                        totalRev += q * 60;
-                                    } else if (lower.contains("inasal")) {
-                                        iCount += q;
-                                        totalRev += q * 60;
-                                    }
-                                }
-                            }
-
-                            loadAnalyticsData("CLOUD LIVE", totalCount, totalRev, wCount, hCount, pCount, wiCount, iCount);
-                        }
-                    });
-        } catch (Exception ex) {
-            // Ignored
-        }
-    }
-
     private void setupFilterButtons() {
         if (btnDay != null) btnDay.setOnClickListener(v -> {
             highlightButton(btnDay);
-            fetchCloudFirestoreData();
+            fetchAnalyticsForPeriod("TODAY", 24 * 60 * 60 * 1000L, btnDay);
         });
         if (btnWeek != null) btnWeek.setOnClickListener(v -> {
             highlightButton(btnWeek);
-            loadAnalyticsData("THIS WEEK", 168, 42000, 980, 595, 448, 126, 644);
+            fetchAnalyticsForPeriod("THIS WEEK", 7 * 24 * 60 * 60 * 1000L, btnWeek);
         });
         if (btn1m != null) btn1m.setOnClickListener(v -> {
             highlightButton(btn1m);
-            loadAnalyticsData("PAST 1 MONTH", 720, 180000, 4200, 2550, 1920, 540, 2760);
+            fetchAnalyticsForPeriod("PAST 1 MONTH", 30L * 24 * 60 * 60 * 1000L, btn1m);
         });
         if (btn3m != null) btn3m.setOnClickListener(v -> {
             highlightButton(btn3m);
-            loadAnalyticsData("PAST 3 MONTHS", 2160, 540000, 12600, 7650, 5760, 1620, 8280);
+            fetchAnalyticsForPeriod("PAST 3 MONTHS", 90L * 24 * 60 * 60 * 1000L, btn3m);
         });
         if (btn6m != null) btn6m.setOnClickListener(v -> {
             highlightButton(btn6m);
-            loadAnalyticsData("PAST 6 MONTHS", 4320, 1080000, 25200, 15300, 11520, 3240, 16560);
+            fetchAnalyticsForPeriod("PAST 6 MONTHS", 180L * 24 * 60 * 60 * 1000L, btn6m);
         });
         if (btn1y != null) btn1y.setOnClickListener(v -> {
             highlightButton(btn1y);
-            loadAnalyticsData("PAST 1 YEAR", 8640, 2160000, 50400, 30600, 23040, 6480, 33120);
+            fetchAnalyticsForPeriod("PAST 1 YEAR", 365L * 24 * 60 * 60 * 1000L, btn1y);
         });
+    }
+
+    private void fetchAnalyticsForPeriod(String periodName, long durationMillis, Button selectedButton) {
+        highlightButton(selectedButton);
+        long thresholdTime = System.currentTimeMillis() - durationMillis;
+
+        FirebaseFirestore.getInstance().collection("orders")
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    int totalCount = 0;
+                    int wCount = 0, hCount = 0, pCount = 0, wiCount = 0, iCount = 0;
+                    int totalRev = 0;
+
+                    for (DocumentSnapshot doc : queryDocumentSnapshots) {
+                        Timestamp ts = doc.getTimestamp("timestamp");
+                        if (ts != null) {
+                            if (ts.toDate().getTime() < thresholdTime) {
+                                continue;
+                            }
+                        }
+
+                        totalCount++;
+                        String item = doc.getString("itemName");
+                        Long qtyL = doc.getLong("quantity");
+                        int q = qtyL != null ? qtyL.intValue() : 1;
+
+                        if (item != null) {
+                            String lower = item.toLowerCase();
+                            if (lower.contains("whole")) {
+                                wCount += q;
+                                totalRev += q * 250;
+                            } else if (lower.contains("half")) {
+                                hCount += q;
+                                totalRev += q * 130;
+                            } else if (lower.contains("paa")) {
+                                pCount += q;
+                                totalRev += q * 40;
+                            } else if (lower.contains("wings")) {
+                                wiCount += q;
+                                totalRev += q * 60;
+                            } else if (lower.contains("inasal")) {
+                                iCount += q;
+                                totalRev += q * 60;
+                            } else {
+                                totalRev += q * 250;
+                            }
+                        }
+                    }
+
+                    loadAnalyticsData(periodName, totalCount, totalRev, wCount, hCount, pCount, wiCount, iCount);
+                })
+                .addOnFailureListener(e -> loadAnalyticsData(periodName, 0, 0, 0, 0, 0, 0, 0));
     }
 
     private void highlightButton(Button selected) {
@@ -189,7 +192,6 @@ public class AdminAnalyticsActivity extends AppCompatActivity {
         if (tvWings != null) tvWings.setText(String.format(Locale.US, "%d sold (₱ %,d)", wings, wings * 60));
         if (tvInasal != null) tvInasal.setText(String.format(Locale.US, "%d sold (₱ %,d)", inasal, inasal * 60));
 
-        // Find most and least popular
         String[] names = {"Lechon Manok (Whole)", "Lechon Manok (Half)", "Lechon Manok (Paa)", "Wings", "Chicken Inasal"};
         int[] counts = {whole, half, paa, wings, inasal};
 
