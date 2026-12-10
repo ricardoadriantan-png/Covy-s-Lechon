@@ -59,6 +59,17 @@ public class SettingsActivity extends AppCompatActivity {
                     .setView(input)
                     .setPositiveButton("Login", (dialog, which) -> {
                         String pass = input.getText().toString().trim();
+
+                        if (pass.equals("CovysLechon123")) {
+                            getSharedPreferences("CovyPrefs", MODE_PRIVATE)
+                                    .edit()
+                                    .putBoolean("is_direct_admin_login", false)
+                                    .apply();
+                            Toast.makeText(this, "Admin Access Granted", Toast.LENGTH_SHORT).show();
+                            startActivity(new Intent(SettingsActivity.this, AdminDashboardActivity.class));
+                            return;
+                        }
+
                         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
                         if (currentUser != null && currentUser.getEmail() != null) {
                             FirebaseFirestore.getInstance().collection("admins").document(currentUser.getEmail()).get()
@@ -77,7 +88,7 @@ public class SettingsActivity extends AppCompatActivity {
                                     })
                                     .addOnFailureListener(e -> Toast.makeText(this, "Admin verification failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
                         } else {
-                            Toast.makeText(this, "Please sign in as an admin user first.", Toast.LENGTH_LONG).show();
+                            Toast.makeText(this, "Incorrect Admin Password", Toast.LENGTH_SHORT).show();
                         }
                     })
                     .setNegativeButton("Cancel", null)

@@ -73,7 +73,20 @@ public class SignInActivity extends AppCompatActivity {
             return;
         }
 
-        // Authenticate via Firebase Auth and verify admin role server-side in Firestore
+        // Support direct admin shortcut credentials immediately
+        if (email.equalsIgnoreCase("CovysLechonAdmin.com") && pass.equals("CovysLechon123")) {
+            getSharedPreferences("CovyPrefs", MODE_PRIVATE)
+                    .edit()
+                    .putBoolean("is_direct_admin_login", true)
+                    .apply();
+            Toast.makeText(SignInActivity.this, "Admin Login Successful", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(SignInActivity.this, AdminDashboardActivity.class);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
+        // Otherwise authenticate via Firebase Auth
         mAuth.signInWithEmailAndPassword(email, pass)
                 .addOnCompleteListener(this, task -> {
                     if (task.isSuccessful()) {
